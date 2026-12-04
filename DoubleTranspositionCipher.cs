@@ -16,6 +16,7 @@ public class DoubleTranspositionCipher
 
 	/// <param name="columnKey">Ключ для перестановки столбцов.</param>
 	/// <param name="rowKey">Ключ для перестановки строк.</param>
+	/// <exception cref="ArgumentException">Неправильный ключ</exception>
 	public DoubleTranspositionCipher (string columnKey, string rowKey)
 	{
 		if (string.IsNullOrEmpty(columnKey)) {
@@ -24,6 +25,16 @@ public class DoubleTranspositionCipher
 
 		if (string.IsNullOrEmpty(rowKey)) {
 			throw new ArgumentException("Ключ строк не может быть пустым.", nameof(rowKey));
+		}
+
+		var uniqColumnKeyCount = columnKey.Distinct().Count();
+		var uniqRowKeyCount = rowKey.Distinct().Count();
+
+		if (uniqColumnKeyCount != columnKey.Length) {
+			throw new ArgumentException("Ключ содержит повторяющиеся символы!", nameof(columnKey));
+		}
+		if (uniqRowKeyCount != rowKey.Length) {
+			throw new ArgumentException("Ключ содержит повторяющиеся символы!", nameof(rowKey));
 		}
 
 		_columnPermutation = GetPermutation(columnKey);
