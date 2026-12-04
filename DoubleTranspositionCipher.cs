@@ -40,7 +40,7 @@ public class DoubleTranspositionCipher
 		}
 
 		_columnPermutation = GetPermutation(columnKey);
-		_rowPermutation = GetPermutation(rowKey);
+		_rowPermutation = NumArrayFromString(rowKey);
 	}
 
 	/// <summary>
@@ -163,13 +163,17 @@ public class DoubleTranspositionCipher
 	/// Возвращает перестановку индексов по ключу.
 	/// Например, для ключа "СКАНЕР" результат: [2,4,1,3,5,0].
 	/// </summary>
-	private static int[] GetPermutation (string key)
-	{
-		return key
+	private static int[] GetPermutation (string key) =>
+	[
+		.. key
 			.Select((ch, index) => new { ch, index })
 			.OrderBy(x => char.ToUpperInvariant(x.ch))
 			.ThenBy(x => x.index)
 			.Select(x => x.index)
-			.ToArray();
-	}
+	];
+
+	private static int[] NumArrayFromString (IEnumerable<char> str)
+		=> str.Any(c => !char.IsAsciiDigit(c))
+			? throw new ArgumentException("Ключ строк содержит символы, отличные от чисел", nameof(str))
+			: [.. str.Select(c => (int)char.GetNumericValue(c) - 1)];
 }
