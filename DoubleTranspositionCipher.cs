@@ -27,6 +27,8 @@ public class DoubleTranspositionCipher
 			throw new ArgumentException("Ключ строк не может быть пустым.", nameof(rowKey));
 		}
 
+		columnKey = columnKey.ToUpper();
+
 		var uniqColumnKeyCount = columnKey.Distinct().Count();
 		var uniqRowKeyCount = rowKey.Distinct().Count();
 
