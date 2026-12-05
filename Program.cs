@@ -36,15 +36,45 @@ internal static class Program
 			var mode = GetMode(modename);
 			var inputFileContent = ReadFile(inputFile);
 			var keyFileContent =  ReadFile(keyFile);
+			var cc = new CipherClass(keyFileContent, Alpabet);
 
 			Console.WriteLine("Входной файл:\n{0}", inputFileContent);
 			Console.WriteLine("Ключ:\n{0}", keyFileContent);
+
+			if (mode == Mode.EncryptMode) {
+				var caesarCipher = cc.EncryptCaesar(inputFileContent);
+				Console.WriteLine("После 1-й ступени: \"{0}\"", caesarCipher);
+				var fullCipher = cc.EncryptDoubleTransposition(caesarCipher);
+				Console.WriteLine("После 2-й ступени: \"{0}\"", fullCipher);
+				WriteFile(outputFile, fullCipher);
+			}
+			else if (mode == Mode.DecryptMode) {
+				var caesarCipher = cc.DecryptDoubleTransposition(inputFileContent);
+				Console.WriteLine("После расшифровки 2-й ступени: \"{0}\"", caesarCipher);
+				var plainText = cc.DecryptCaesar(caesarCipher);
+				Console.WriteLine("После расшифровки 1-й ступени: \"{0}\"", plainText);
+				WriteFile(outputFile, plainText);
+			}
+
 			return ExitSuccess;
 		}
 		catch (Exception ex) { 
 			return EndWithError(ex);
 		}
 	}
+
+	/// <exception cref="BadFileException">Ошибка при записи в файл</exception>
+	private static void WriteFile (string path, string text)
+	{
+		try {
+			using var sw = new StreamWriter(path);
+			sw.Write(text);
+		}
+		catch (Exception e) {
+			throw new BadFileException($"Ошибка при записи в файл {path}", e);
+		}
+	}
+
 
 	private static void Usage(string execname)
 	{
@@ -69,7 +99,7 @@ internal static class Program
 	}
 	
 	/// <exception cref="BadFileException">Ошибка при чтении файла</exception>
-	private static String ReadFile(string path)
+	private static string ReadFile(string path)
 	{
 		try {
 			using var sr = new StreamReader(path);
