@@ -103,8 +103,7 @@ public class DoubleTranspositionCipher
 	/// Расшифрование методом двойной перестановки по ключу.
 	/// </summary>
 	/// <param name="cipherText">Шифртекст.</param>
-	/// <param name="removePadding">Удалять ли символы дополнения в конце.</param>
-	public string Decrypt (string cipherText, bool removePadding = true)
+	public string Decrypt (string cipherText)
 	{
 		if (string.IsNullOrWhiteSpace(cipherText)) {
 			throw new ArgumentNullException(nameof(cipherText));
@@ -153,10 +152,7 @@ public class DoubleTranspositionCipher
 			}
 		}
 
-		// TODO: возможно отказаться от флага removePadding
-		return (removePadding)
-			? result.ToString().TrimEnd(PaddingChar)
-			: result.ToString();
+		return result.ToString().TrimEnd(PaddingChar);
 	}
 
 	/// <summary>
