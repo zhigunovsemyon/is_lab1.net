@@ -22,8 +22,7 @@ public class CaesarCipher(byte shift, string alphabet)
 	private string CaesarTransform (string text, Byte shift)
 	{
 		var sb = new StringBuilder(text.Length);
-		foreach (char c in text) {
-			int idx = _alphabet.IndexOf(c);
+		foreach (var idx in text.Select(c => _alphabet.IndexOf(c))) {
 			sb.Append(_alphabet[(idx + shift) % _alphabet.Length]);
 		}
 		return sb.ToString();
