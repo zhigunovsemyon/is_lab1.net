@@ -25,12 +25,22 @@ public class CipherClass
 
 
 	/// <exception cref="BadTextException">При символах, отсутствующих в алфавите</exception>
-	public String Encrypt (string plaintext)
+	public string EncryptDoubleTransposition (string plaintext)
+	{
+		return _dtc.Encrypt(plaintext);
+	}
+
+	public string DecryptDoubleTransposition (string ciphertext)
+	{
+		return _dtc.Decrypt(ciphertext);
+	}
+
+	public string EncryptCaesar (string plaintext)
 	{
 		return _caesar.Encrypt(plaintext);
 	}
 
-	public string Decrypt(string ciphertext)
+	public string DecryptCaesar (string ciphertext)
 	{
 		return _caesar.Decrypt(ciphertext);
 	}
