@@ -155,16 +155,12 @@ public class DoubleTranspositionCipher
 		return result.ToString().TrimEnd(PaddingChar);
 	}
 
-	/// <summary>
-	/// Возвращает перестановку индексов по ключу.
-	/// Например, для ключа "СКАНЕР" результат: [2,4,1,3,5,0].
-	/// </summary>
+	// Возвращает перестановку индексов по ключу.
 	private static int[] GetPermutation (string key) =>
 	[
 		.. key
 			.Select((ch, index) => new { ch, index })
-			.OrderBy(x => char.ToUpperInvariant(x.ch))
-			.ThenBy(x => x.index)
+			.OrderBy(x => x.ch)
 			.Select(x => x.index)
 	];
 
