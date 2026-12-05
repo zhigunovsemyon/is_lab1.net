@@ -3,8 +3,8 @@ using LabExceptions;
 
 public class CipherClass
 {
-	private readonly String _alphabet;
 	private readonly CaesarCipher _caesar;
+	private readonly DoubleTranspositionCipher _dtc;
 
 	public CipherClass(string keyString, string alphabet)
 	{
@@ -14,13 +14,13 @@ public class CipherClass
 			throw new BadKeyException("Неправильный формат ключа! Ключ: " + keyString);
 		}
 
-		if (!Byte.TryParse(words[0], out var caesarNum)) {
+		if (!byte.TryParse(words[0], out var caesarNum)) {
 			var msg = "Неправильный формат ключа! Ожидалось число, получено: " + words[0];
 			throw new BadKeyException(msg);
 		}
 
-		_caesar = new(caesarNum, alphabet);
-		_alphabet = alphabet;
+		_caesar = new CaesarCipher(caesarNum, alphabet);
+		_dtc = new DoubleTranspositionCipher(words[1], words[2]);
 	}
 
 
