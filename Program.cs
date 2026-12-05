@@ -16,7 +16,9 @@ internal static class Program
 	private const int ExitSuccess = 0;
 	private const int ExitFailure = -1;
 
-	private static int Main()
+	private const string Alpabet = " АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ.";
+
+	private static int Main ()
 	{
 		var args = Environment.GetCommandLineArgs();
 		var execname = args[0];
