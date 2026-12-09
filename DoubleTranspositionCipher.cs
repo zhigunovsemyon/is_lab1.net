@@ -64,6 +64,8 @@ public class DoubleTranspositionCipher
 		for (int offset = 0; offset < plainText.Length; offset += BlockSize) {
 			char[,] table = new char[Rows, Cols];
 
+			// TODO: сделать вывод промежуточных значений
+
 			// 1. Запись блока по строкам.
 			int index = offset;
 			for (int r = 0; r < Rows; r++) {
@@ -114,6 +116,8 @@ public class DoubleTranspositionCipher
 				$"Длина шифртекста ({cipherText.Length}) должна быть кратна размеру блока ({BlockSize}).",
 				nameof(cipherText));
 		}
+
+		// TODO: сделать вывод промежуточных значений
 
 		var result = new StringBuilder(cipherText.Length);
 
