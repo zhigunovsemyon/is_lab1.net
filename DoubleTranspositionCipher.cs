@@ -5,7 +5,7 @@ using System.Text;
 
 public class DoubleTranspositionCipher
 {
-	public bool PrintIntermidiate = true;
+	public bool PrintIntermediate = true;
 	
 	private const char PaddingChar = '_';
 
