@@ -5,6 +5,8 @@ using System.Text;
 
 public class DoubleTranspositionCipher
 {
+	public bool PrintIntermidiate = true;
+	
 	private const char PaddingChar = '_';
 
 	private readonly int[] _columnPermutation;
