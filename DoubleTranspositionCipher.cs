@@ -64,43 +64,74 @@ public class DoubleTranspositionCipher
 		var result = new StringBuilder(plainText.Length);
 
 		for (int offset = 0; offset < plainText.Length; offset += BlockSize) {
-			char[,] table = new char[Rows, Cols];
 
-			// TODO: сделать вывод промежуточных значений
+			var table = StringToTableEncrypt(plainText, offset);
 
-			// 1. Запись блока по строкам.
-			int index = offset;
-			for (int r = 0; r < Rows; r++) {
-				for (int c = 0; c < Cols; c++) {
-					table[r, c] = plainText[index++];
-				}
-			}
+			var afterColumnPermutation = ColumnPermutation(table);
 
-			// 2. Перестановка столбцов по columnKey.
-			char[,] afterColumnPermutation = new char[Rows, Cols];
-			for (int r = 0; r < Rows; r++) {
-				for (int c = 0; c < Cols; c++) {
-					afterColumnPermutation[r, c] = table[r, _columnPermutation[c]];
-				}
-			}
+			// TODO: сделать вывод промежуточных значений после перестановки по столбцам
 
-			// 3. Перестановка строк по rowKey.
-			char[,] afterRowPermutation = new char[Rows, Cols];
-			for (int r = 0; r < Rows; r++) {
-				for (int c = 0; c < Cols; c++) {
-					afterRowPermutation[r, c] = afterColumnPermutation[_rowPermutation[r], c];
-				}
-			}
+			var afterRowPermutation = RowPermutation(afterColumnPermutation);
 
-			// 4. Считывание шифртекста по столбцам.
-			for (int c = 0; c < Cols; c++) {
-				for (int r = 0; r < Rows; r++) {
-					result.Append(afterRowPermutation[r, c]);
-				}
-			}
+			// TODO: сделать вывод промежуточных значений после перестановки по строкам
+
+			result.Append(TableToStringEncrypt(afterRowPermutation));
 		}
 
 		return result.ToString();
+	}
+
+	private StringBuilder TableToStringEncrypt (char[,] afterRowPermutation)
+	{
+		var sb = new StringBuilder (BlockSize);
+		// 4. Считывание шифртекста по столбцам.
+		for (int c = 0; c < Cols; c++) {
+			for (int r = 0; r < Rows; r++) {
+				sb.Append(afterRowPermutation[r, c]);
+			}
+		}
+
+		return sb;
+	}
+
+	private char[,] RowPermutation (char[,] afterColumnPermutation)
+	{
+		// 3. Перестановка строк по rowKey.
+		char[,] newTable = new char[Rows, Cols];
+		for (int r = 0; r < Rows; r++) {
+			for (int c = 0; c < Cols; c++) {
+				newTable[r, c] = afterColumnPermutation[_rowPermutation[r], c];
+			}
+		}
+
+		return newTable;
+	}
+
+	// Перестановка столбцов по columnKey.
+	private char[,] ColumnPermutation (char[,] table)
+	{
+		char[,] newTable = new char[Rows, Cols];
+		for (int r = 0; r < Rows; r++) {
+			for (int c = 0; c < Cols; c++) {
+				newTable[r, c] = table[r, _columnPermutation[c]];
+			}
+		}
+
+		return newTable;
+	}
+
+	// Запись блока по строкам.
+	private char[,] StringToTableEncrypt (string plainText, int offset)
+	{
+		int index = offset;
+		char[,] table = new char[Rows, Cols];
+		for (int r = 0; r < Rows; r++) {
+			for (int c = 0; c < Cols; c++) {
+				table[r, c] = plainText[index++];
+			}
+		}
+
+		return table;
 	}
 
 	/// <summary>
@@ -124,41 +155,70 @@ public class DoubleTranspositionCipher
 		var result = new StringBuilder(cipherText.Length);
 
 		for (int offset = 0; offset < cipherText.Length; offset += BlockSize) {
-			char[,] table = new char[Rows, Cols];
 
-			// 1. Запись шифртекста по столбцам.
-			int index = offset;
-			for (int c = 0; c < Cols; c++) {
-				for (int r = 0; r < Rows; r++) {
-					table[r, c] = cipherText[index++];
-				}
-			}
+			var table = StringToTableDecrypt(cipherText, offset);
 
-			// 2. Обратная перестановка строк.
-			char[,] afterInverseRowPermutation = new char[Rows, Cols];
-			for (int r = 0; r < Rows; r++) {
-				for (int c = 0; c < Cols; c++) {
-					afterInverseRowPermutation[_rowPermutation[r], c] = table[r, c];
-				}
-			}
+			var afterInverseRowPermutation = InverseRowPermutation(table);
 
-			// 3. Обратная перестановка столбцов.
-			char[,] originalTable = new char[Rows, Cols];
-			for (int r = 0; r < Rows; r++) {
-				for (int c = 0; c < Cols; c++) {
-					originalTable[r, _columnPermutation[c]] = afterInverseRowPermutation[r, c];
-				}
-			}
+			var originalTable = InverseColumnPermutation(afterInverseRowPermutation);
 
-			// 4. Считывание открытого текста по строкам.
-			for (int r = 0; r < Rows; r++) {
-				for (int c = 0; c < Cols; c++) {
-					result.Append(originalTable[r, c]);
-				}
-			}
+			result.Append(TableToStringDecrypt(originalTable));
 		}
 
 		return result.ToString().TrimEnd(PaddingChar);
+	}
+
+	private StringBuilder TableToStringDecrypt (char[,] originalTable)
+	{
+		var sb = new StringBuilder(BlockSize);
+		// 4. Считывание открытого текста по строкам.
+		for (int r = 0; r < Rows; r++) {
+			for (int c = 0; c < Cols; c++) {
+				sb.Append(originalTable[r, c]);
+			}
+		}
+
+		return sb;
+	}
+
+	private char[,] InverseColumnPermutation (char[,] afterInverseRowPermutation)
+	{
+		// 3. Обратная перестановка столбцов.
+		char[,] originalTable = new char[Rows, Cols];
+		for (int r = 0; r < Rows; r++) {
+			for (int c = 0; c < Cols; c++) {
+				originalTable[r, _columnPermutation[c]] = afterInverseRowPermutation[r, c];
+			}
+		}
+
+		return originalTable;
+	}
+
+	// 2. Обратная перестановка строк.
+	private char[,] InverseRowPermutation (char[,] table)
+	{
+		char[,] newTable = new char[Rows, Cols];
+		for (int r = 0; r < Rows; r++) {
+			for (int c = 0; c < Cols; c++) {
+				newTable[_rowPermutation[r], c] = table[r, c];
+			}
+		}
+
+		return newTable;
+	}
+
+	private char[,] StringToTableDecrypt (string cipherText, int offset)
+	{
+		// 1. Запись шифртекста по столбцам.
+		int index = offset;
+		char[,] table = new char[Rows, Cols];
+		for (int c = 0; c < Cols; c++) {
+			for (int r = 0; r < Rows; r++) {
+				table[r, c] = cipherText[index++];
+			}
+		}
+
+		return table;
 	}
 
 	// Возвращает перестановку индексов по ключу.
